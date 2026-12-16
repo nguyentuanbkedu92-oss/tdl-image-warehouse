@@ -28,16 +28,18 @@ def process(data,name):
    if b.tell()<=200*1024 or q==40: return b.getvalue()
    q-=10
  clean=save(im)
- W0,H0=im.size; band=int(H0*0.20)
+ W0,H0=im.size; band=int(H0*0.22)
  wm=Image.new('RGB',(W0,H0+band),(255,255,255)); wm.paste(im,(0,band))
  d=ImageDraw.Draw(wm); W,H=wm.size
- lines=['THÀNH ĐẠT LED - TDL','ZALO : 0986474671 - 0919931213','0924734666 - 0867933396']
- y=8
+ logo0=Image.open('logo-tdl.png').convert('RGBA'); lw=int(W*0.24); logo0=logo0.resize((lw,int(logo0.height*lw/logo0.width)))
+ wm.paste(logo0,(14,(band-logo0.height)//2),logo0)
+ lines=['THÀNH ĐẠT LED - TDL','ZALO: 0986 474 671 - 0919 931 213','0924 734 666 - 0867 933 396']
+ cx=int(W*0.62); y=10
  for i,line in enumerate(lines):
-  f=font(max(16,int(W*(0.042 if i==0 else 0.030))))
-  box=d.textbbox((0,0),line,font=f); d.text(((W-(box[2]-box[0]))/2,y),line,font=f,fill=(0,90,160))
-  y+=box[3]-box[1]+5
- logo=Image.open('logo-tdl.png').convert('RGBA'); lw=int(W*0.28); logo=logo.resize((lw,int(logo.height*lw/logo.width)))
+  f=font(max(15,int(W*(0.040 if i==0 else 0.029))))
+  box=d.textbbox((0,0),line,font=f); d.text((cx-(box[2]-box[0])//2,y),line,font=f,fill=(0,90,160))
+  y+=box[3]-box[1]+7
+ logo=Image.open('logo-tdl.png').convert('RGBA'); lw=int(W*0.20); logo=logo.resize((lw,int(logo.height*lw/logo.width)))
  wm.paste(logo,(W-lw-12,H-logo.height-12),logo)
  return clean,save(wm),im.size
 def main():
