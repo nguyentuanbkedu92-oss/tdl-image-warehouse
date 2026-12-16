@@ -39,12 +39,12 @@ def process(data,name):
 def main():
  creds=Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_SERVICE_ACCOUNT_JSON']),scopes=['https://www.googleapis.com/auth/spreadsheets'])
  sh=build('sheets','v4',credentials=creds).spreadsheets()
- rows=sh.values().get(spreadsheetId=SHEET_ID,range='Nhap_Anh!A2:D').execute().get('values',[])
+ rows=sh.values().get(spreadsheetId=SHEET_ID,range='Nhap_Anh!A2:E').execute().get('values',[])
  s3=boto3.client('s3',endpoint_url=f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com",aws_access_key_id=os.environ['R2_ACCESS_KEY_ID'],aws_secret_access_key=os.environ['R2_SECRET_ACCESS_KEY'],region_name='auto')
  public=os.environ.get('R2_PUBLIC_URL','').rstrip('/')
  for i,row in enumerate(rows,2):
   if len(row)<2 or (len(row)>3 and row[3] in ('DONE','DANG_XU_LY')): continue
-  name,url=row[0],row[1]
+  name,url=row[0],row[1]; loai=row[4] if len(row)>4 else ''
   sh.values().update(spreadsheetId=SHEET_ID,range=f'Nhap_Anh!D{i}',valueInputOption='RAW',body={'values':[['DANG_XU_LY']]}).execute()
   try:
    r=requests.get(url,timeout=30,headers={'User-Agent':'Mozilla/5.0'}); r.raise_for_status()
