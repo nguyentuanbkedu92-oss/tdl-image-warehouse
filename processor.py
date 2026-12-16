@@ -48,7 +48,7 @@ def main():
   sh.values().update(spreadsheetId=SHEET_ID,range=f'Nhap_Anh!D{i}',valueInputOption='RAW',body={'values':[['DANG_XU_LY']]}).execute()
   try:
    r=requests.get(url,timeout=30,headers={'User-Agent':'Mozilla/5.0'}); r.raise_for_status()
-   clean,marked,size=process(r.content,name); label,folder,watt=classify(name)
+   clean,marked,size=process(r.content,name); label,folder,watt=classify(name); label,folder=(loai,{'Đèn đường LED':'den-duong-led','Đèn pha LED':'den-pha-led','Đèn nhà xưởng UFO':'den-nha-xuong','Đèn chiếu cây':'den-chieu-cay','Nguồn Driver LED':'nguon-driver-led','Đèn năng lượng mặt trời':'den-nang-luong-mat-troi'}.get(loai,folder)) if loai else (label,folder)
    base=f"{PREFIX}/{folder}/{(watt.lower()+'/' if watt else '')}{slug(name)}"
    links=[]
    for suffix,data in [('-chua-logo.webp',clean),('-co-logo.webp',marked)]:
