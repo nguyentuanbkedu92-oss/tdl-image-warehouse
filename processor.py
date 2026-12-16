@@ -8,7 +8,7 @@ from googleapiclient.discovery import build
 SHEET_ID=os.environ['SHEET_ID']; BUCKET='tdl-images'; PREFIX='kho-anh-tdl'
 def slug(s):
  s=unicodedata.normalize('NFD',s.lower()); s=''.join(c for c in s if unicodedata.category(c)!='Mn')
- return re.sub(r'[^a-z0-9]+','-',s).strip('-')[:80] or 'anh'
+ return re.sub(r'[^a-z0-9]+','-',s).strip('-')[:48].rstrip('-') or 'anh'
 def classify(name):
  n=name.lower(); watt=(re.search(r'(\d+)\s*w',n) or [None,''])[1]
  cats=[('Đèn đường LED','den-duong-led',['đèn đường','street']),('Đèn pha LED','den-pha-led',['đèn pha','flood','module']),('Đèn nhà xưởng UFO','den-nha-xuong',['ufo','nhà xưởng']),('Đèn chiếu cây','den-chieu-cay',['chiếu cây','sân vườn']),('Nguồn Driver LED','nguon-driver-led',['driver','nguồn','lifud','philips','done','inventronics']),('Đèn năng lượng mặt trời','den-nang-luong-mat-troi',['năng lượng mặt trời','solar'])]
@@ -43,13 +43,13 @@ def process(data,name):
 def main():
  creds=Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_SERVICE_ACCOUNT_JSON']),scopes=['https://www.googleapis.com/auth/spreadsheets'])
  sh=build('sheets','v4',credentials=creds).spreadsheets()
- rows=sh.values().get(spreadsheetId=SHEET_ID,range='Nhap_Anh!A2:E').execute().get('values',[])
+ rows=sh.values().get(spreadsheetId=SHEET_ID,range='Nhap_Anh!A2:D').execute().get('values',[])
  s3=boto3.client('s3',endpoint_url=f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com",aws_access_key_id=os.environ['R2_ACCESS_KEY_ID'],aws_secret_access_key=os.environ['R2_SECRET_ACCESS_KEY'],region_name='auto')
  public=os.environ.get('R2_PUBLIC_URL','').rstrip('/')
  for i,row in enumerate(rows,2):
-  if len(row)<2 or (len(row)>4 and row[4] in ('DONE','DANG_XU_LY')): continue
+  if len(row)<2 or (len(row)>3 and row[3] in ('DONE','DANG_XU_LY')): continue
   name,url=row[0],row[1]
-  sh.values().update(spreadsheetId=SHEET_ID,range=f'Nhap_Anh!E{i}',valueInputOption='RAW',body={'values':[['DANG_XU_LY']]}).execute()
+  sh.values().update(spreadsheetId=SHEET_ID,range=f'Nhap_Anh!D{i}',valueInputOption='RAW',body={'values':[['DANG_XU_LY']]}).execute()
   try:
    r=requests.get(url,timeout=30,headers={'User-Agent':'Mozilla/5.0'}); r.raise_for_status()
    clean,marked,size=process(r.content,name); label,folder,watt=classify(name)
@@ -59,7 +59,7 @@ def main():
     key=base+suffix; s3.put_object(Bucket=BUCKET,Key=key,Body=data,ContentType='image/webp'); links.append(f"{public}/{key}" if public else key)
    now=datetime.datetime.now().strftime('%d/%m/%Y %H:%M')
    sh.values().append(spreadsheetId=SHEET_ID,range='Kho_Anh!A:N',valueInputOption='RAW',body={'values':[[slug(name),name,label,watt,'','',url,links[0],links[1],f'{size[0]}x{size[1]}',round(len(marked)/1024),name,'DONE',now]]}).execute()
-   sh.values().update(spreadsheetId=SHEET_ID,range=f'Nhap_Anh!E{i}',valueInputOption='RAW',body={'values':[['DONE']]}).execute()
+   sh.values().update(spreadsheetId=SHEET_ID,range=f'Nhap_Anh!D{i}',valueInputOption='RAW',body={'values':[['DONE']]}).execute()
   except Exception as e:
-   sh.values().update(spreadsheetId=SHEET_ID,range=f'Nhap_Anh!E{i}',valueInputOption='RAW',body={'values':[[f'LOI: {e}'[:200]]]}).execute()
+   sh.values().update(spreadsheetId=SHEET_ID,range=f'Nhap_Anh!D{i}',valueInputOption='RAW',body={'values':[[f'LOI: {e}'[:200]]]}).execute()
 if __name__=='__main__': main()
