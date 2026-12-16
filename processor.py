@@ -55,7 +55,7 @@ def main():
     key=base+suffix; s3.put_object(Bucket=BUCKET,Key=key,Body=data,ContentType='image/webp'); links.append(f"{public}/{key}" if public else key)
    now=datetime.datetime.now().strftime('%d/%m/%Y %H:%M')
    sh.values().append(spreadsheetId=SHEET_ID,range='Kho_Anh!A:N',valueInputOption='RAW',body={'values':[[slug(name),name,label,watt,'','',url,links[0],links[1],f'{size[0]}x{size[1]}',round(len(marked)/1024),name,'DONE',now]]}).execute()
-   sh.batchUpdate(spreadsheetId=SHEET_ID,body={'requests':[{'repeatCell':{'range':{'sheetId':[x['properties']['sheetId'] for x in sh.get(spreadsheetId=SHEET_ID).execute()['sheets'] if x['properties']['title']=='Kho_Anh'][0],'startRowIndex':1,'startColumnIndex':6,'endColumnIndex':9},'cell':{'userEnteredFormat':{'numberFormat':{'type':'TEXT'}}},'fields':'userEnteredFormat.numberFormat'}}]}).execute()
+   sh.batchUpdate(spreadsheetId=SHEET_ID,body={'requests':[{'repeatCell':{'range':{'sheetId':[x['properties']['sheetId'] for x in sh.get(spreadsheetId=SHEET_ID).execute()['sheets'] if x['properties']['title']=='Kho_Anh'][0],'startRowIndex':1,'startColumnIndex':6,'endColumnIndex':9},'cell':{'userEnteredFormat':{'numberFormat':{'type':'TEXT'},'textFormat':{'link':None,'underline':False}}},'fields':'userEnteredFormat.numberFormat,userEnteredFormat.textFormat'}}]}).execute()
    sh.values().update(spreadsheetId=SHEET_ID,range=f'Nhap_Anh!D{i}',valueInputOption='RAW',body={'values':[['DONE']]}).execute()
   except Exception as e:
    sh.values().update(spreadsheetId=SHEET_ID,range=f'Nhap_Anh!D{i}',valueInputOption='RAW',body={'values':[[f'LOI: {e}'[:200]]]}).execute()
