@@ -32,15 +32,9 @@ def process(data,name):
  wm=Image.new('RGB',(W0,H0+band),(255,255,255)); wm.paste(im,(0,band))
  d=ImageDraw.Draw(wm); W,H=wm.size
  logo0=Image.open('logo-tdl.png').convert('RGBA'); lw=int(W*0.24); logo0=logo0.resize((lw,int(logo0.height*lw/logo0.width)))
- wm.paste(logo0,(14,(band-logo0.height)//2),logo0)
- lines=['THÀNH ĐẠT LED - TDL','ZALO: 0986 474 671 - 0919 931 213','0924 734 666 - 0867 933 396']
- cx=int(W*0.62); y=10
- for i,line in enumerate(lines):
-  f=font(max(15,int(W*(0.040 if i==0 else 0.029))))
-  box=d.textbbox((0,0),line,font=f); d.text((cx-(box[2]-box[0])//2,y),line,font=f,fill=(0,90,160))
-  y+=box[3]-box[1]+7
- logo=Image.open('logo-tdl.png').convert('RGBA'); lw=int(W*0.20); logo=logo.resize((lw,int(logo.height*lw/logo.width)))
- wm.paste(logo,(W-lw-12,H-logo.height-12),logo)
+ wm.paste(logo0,(int(W*0.06),(band-logo0.height)//2),logo0)
+ chu=Image.open('chu-tdl.png').convert('RGBA'); cw=int(W*0.62); chu=chu.resize((cw,int(chu.height*cw/chu.width)))
+ wm.paste(chu,(int(W*0.34),(band-chu.height)//2),chu)
  return clean,save(wm),im.size
 def main():
  creds=Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_SERVICE_ACCOUNT_JSON']),scopes=['https://www.googleapis.com/auth/spreadsheets'])
