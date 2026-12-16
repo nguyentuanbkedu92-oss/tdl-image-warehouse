@@ -28,13 +28,15 @@ def process(data,name):
    if b.tell()<=200*1024 or q==40: return b.getvalue()
    q-=10
  clean=save(im)
- wm=im.copy(); d=ImageDraw.Draw(wm); W,H=wm.size
+ W0,H0=im.size; band=int(H0*0.20)
+ wm=Image.new('RGB',(W0,H0+band),(255,255,255)); wm.paste(im,(0,band))
+ d=ImageDraw.Draw(wm); W,H=wm.size
  lines=['THÀNH ĐẠT LED - TDL','ZALO : 0986474671 - 0919931213','0924734666 - 0867933396']
- y=10
+ y=8
  for i,line in enumerate(lines):
-  f=font(max(18,int(W*(0.045 if i==0 else 0.032))))
+  f=font(max(16,int(W*(0.042 if i==0 else 0.030))))
   box=d.textbbox((0,0),line,font=f); d.text(((W-(box[2]-box[0]))/2,y),line,font=f,fill=(0,90,160))
-  y+=box[3]-box[1]+6
+  y+=box[3]-box[1]+5
  logo=Image.open('logo-tdl.png').convert('RGBA'); lw=int(W*0.28); logo=logo.resize((lw,int(logo.height*lw/logo.width)))
  wm.paste(logo,(W-lw-12,H-logo.height-12),logo)
  return clean,save(wm),im.size
