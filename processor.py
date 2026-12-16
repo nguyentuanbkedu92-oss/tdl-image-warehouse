@@ -28,13 +28,21 @@ def process(data,name):
    if b.tell()<=200*1024 or q==40: return b.getvalue()
    q-=10
  clean=save(im)
- W0,H0=im.size; band=int(H0*0.22)
- wm=Image.new('RGB',(W0,H0+band),(255,255,255)); wm.paste(im,(0,band))
- d=ImageDraw.Draw(wm); W,H=wm.size
- logo0=Image.open('logo-tdl.png').convert('RGBA'); lw=int(W*0.24); logo0=logo0.resize((lw,int(logo0.height*lw/logo0.width)))
- wm.paste(logo0,(int(W*0.06),(band-logo0.height)//2),logo0)
- chu=Image.open('chu-tdl.png').convert('RGBA'); cw=int(W*0.62); chu=chu.resize((cw,int(chu.height*cw/chu.width)))
- wm.paste(chu,(int(W*0.34),(band-chu.height)//2),chu)
+ W0,H0=im.size
+ edge=[im.getpixel((x,y)) for x in range(0,W0,max(1,W0//20)) for y in (2,H0-3)]+[im.getpixel((x,y)) for y in range(0,H0,max(1,H0//20)) for x in (2,W0-3)]
+ white=sum(1 for r,g,b in edge if r>235 and g>235 and b>235)/len(edge)
+ logo0=Image.open('logo-tdl.png').convert('RGBA'); chu=Image.open('chu-tdl.png').convert('RGBA')
+ if white>0.55:
+  band=int(H0*0.22); wm=Image.new('RGB',(W0,H0+band),(255,255,255)); wm.paste(im,(0,band)); W=W0
+  lw=int(W*0.24); logo=logo0.resize((lw,int(logo0.height*lw/logo0.width))); wm.paste(logo,(int(W*0.06),(band-logo.height)//2),logo)
+  cw=int(W*0.62); ch=chu.resize((cw,int(chu.height*cw/chu.width))); wm.paste(ch,(int(W*0.34),(band-ch.height)//2),ch)
+ else:
+  wm=im.convert('RGBA'); overlay=Image.new('RGBA',wm.size,(0,0,0,0)); d=ImageDraw.Draw(overlay)
+  bw,bh=int(W0*0.60),int(H0*0.11); x,y=(W0-bw)//2,H0-bh-int(H0*0.03)
+  d.rounded_rectangle([x,y,x+bw,y+bh],radius=bh//3,fill=(255,255,255,135))
+  lw=int(bw*0.28); logo=logo0.resize((lw,int(logo0.height*lw/logo0.width))); overlay.paste(logo,(x+int(bw*0.04),y+(bh-logo.height)//2),logo)
+  cw=int(bw*0.62); ch=chu.resize((cw,int(chu.height*cw/chu.width))); overlay.paste(ch,(x+int(bw*0.35),y+(bh-ch.height)//2),ch)
+  wm=Image.alpha_composite(wm,overlay).convert('RGB')
  return clean,save(wm),im.size
 def main():
  creds=Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_SERVICE_ACCOUNT_JSON']),scopes=['https://www.googleapis.com/auth/spreadsheets'])
