@@ -56,12 +56,12 @@ def main():
   sh.values().update(spreadsheetId=SHEET_ID,range=f'Nhap_Anh!D{i}',valueInputOption='RAW',body={'values':[['DANG_XU_LY']]}).execute()
   try:
    r=requests.get(url,timeout=30,headers={'User-Agent':'Mozilla/5.0'}); r.raise_for_status()
-   clean,marked,size=process(r.content,name); label,folder,watt=classify(name); label,folder=(loai,{'Đèn đường LED':'den-duong-led','Đèn pha LED':'den-pha-led','Đèn nhà xưởng UFO':'den-nha-xuong','Đèn chiếu cây':'den-chieu-cay','Nguồn Driver LED':'nguon-driver-led','Đèn năng lượng mặt trời':'den-nang-luong-mat-troi'}.get(loai,folder)) if loai else (label,folder)
+   clean,marked,size=process(r.content,name); label,folder,watt=classify(name); label,folder=(loai,{'Đèn đường LED':'den-duong-led','Đèn pha LED':'den-pha-led','Đèn nhà xưởng UFO':'den-nha-xuong','Đèn chiếu cây':'den-chieu-cay','Nguồn Driver LED':'nguon-driver-led','Đèn năng lượng mặt trời':'den-nang-luong-mat-troi'}.get(loai,slug(loai) if slug(loai)!='anh' else 'khac')) if loai else (label,folder)
    base=f"{PREFIX}/{folder}/{(watt.lower()+'/' if watt else '')}{slug(name)}"
    links=[]
    for suffix,data in [('-chua-logo.webp',clean),('-co-logo.webp',marked)]:
     key=base+suffix; s3.put_object(Bucket=BUCKET,Key=key,Body=data,ContentType='image/webp'); links.append(f"{public}/{key}" if public else key)
-   now=datetime.datetime.now().strftime('%d/%m/%Y %H:%M')
+   now=datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=7))).strftime('%d/%m/%Y %H:%M')
    sh.values().append(spreadsheetId=SHEET_ID,range='Kho_Anh!A:N',valueInputOption='RAW',body={'values':[[slug(name),name,label,watt,'','',url,links[0],links[1],f'{size[0]}x{size[1]}',round(len(marked)/1024),name,'DONE',now]]}).execute()
    sh.batchUpdate(spreadsheetId=SHEET_ID,body={'requests':[{'repeatCell':{'range':{'sheetId':[x['properties']['sheetId'] for x in sh.get(spreadsheetId=SHEET_ID).execute()['sheets'] if x['properties']['title']=='Kho_Anh'][0],'startRowIndex':1,'startColumnIndex':6,'endColumnIndex':9},'cell':{'userEnteredFormat':{'numberFormat':{'type':'TEXT'},'textFormat':{'link':None,'underline':False}}},'fields':'userEnteredFormat.numberFormat,userEnteredFormat.textFormat'}}]}).execute()
    sh.values().update(spreadsheetId=SHEET_ID,range=f'Nhap_Anh!D{i}',valueInputOption='RAW',body={'values':[['DONE']]}).execute()
