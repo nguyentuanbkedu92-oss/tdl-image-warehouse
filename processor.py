@@ -63,6 +63,24 @@ def upload_chipled_bundle(s3):
   n+=1; print('chipled uploaded',key)
  print('chipled bundle uploaded',n)
 
+def upload_nguondone_bundle(s3):
+ bundle='nguondone-r2/images.tgz.b64'
+ if not os.path.exists(bundle): return
+ raw=base64.b64decode(open(bundle).read())
+ tf=tarfile.open(fileobj=io.BytesIO(raw),mode='r:gz')
+ n=0
+ for m in tf.getmembers():
+  if not m.isfile() or not m.name.endswith('.webp'): continue
+  key=m.name.lstrip('./')
+  try:
+   s3.head_object(Bucket=BUCKET,Key=key); continue
+  except Exception:
+   pass
+  data=tf.extractfile(m).read()
+  s3.put_object(Bucket=BUCKET,Key=key,Body=data,ContentType='image/webp',CacheControl='public, max-age=31536000')
+  n+=1; print('nguondone uploaded',key)
+ print('nguondone bundle uploaded',n)
+
 def main():
  creds=Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_SERVICE_ACCOUNT_JSON']),scopes=['https://www.googleapis.com/auth/spreadsheets'])
  sh=build('sheets','v4',credentials=creds).spreadsheets()
@@ -70,6 +88,7 @@ def main():
  s3=boto3.client('s3',endpoint_url=f"https://{os.environ['R2_ACCOUNT_ID']}.r2.cloudflarestorage.com",aws_access_key_id=os.environ['R2_ACCESS_KEY_ID'],aws_secret_access_key=os.environ['R2_SECRET_ACCESS_KEY'],region_name='auto')
  public=os.environ.get('R2_PUBLIC_URL','').rstrip('/')
  upload_chipled_bundle(s3)
+ upload_nguondone_bundle(s3)
  for i,row in enumerate(rows,2):
   if len(row)<2 or (len(row)>3 and row[3] in ('DONE','DANG_XU_LY')): continue
   name,url=row[0],row[1]; loai=row[4] if len(row)>4 else ''
