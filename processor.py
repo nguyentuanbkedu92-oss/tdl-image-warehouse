@@ -46,22 +46,22 @@ def process(data,name):
  return clean,save(wm),im.size
 
 def upload_chipled_bundle(s3):
- bundle='chipled-r2/images.tgz.b64'
- if not os.path.exists(bundle): return
- raw=base64.b64decode(open(bundle).read())
- tf=tarfile.open(fileobj=io.BytesIO(raw),mode='r:gz')
- n=0
- for m in tf.getmembers():
-  if not m.isfile() or not m.name.endswith('.webp'): continue
-  key=m.name.lstrip('./')
-  try:
-   s3.head_object(Bucket=BUCKET,Key=key); continue
-  except Exception:
-   pass
-  data=tf.extractfile(m).read()
-  s3.put_object(Bucket=BUCKET,Key=key,Body=data,ContentType='image/webp',CacheControl='public, max-age=31536000')
-  n+=1; print('chipled uploaded',key)
- print('chipled bundle uploaded',n)
+ bundles=sorted(glob.glob('chipled-r2/*.tgz.b64'))
+ for bundle in bundles:
+  raw=base64.b64decode(open(bundle).read())
+  tf=tarfile.open(fileobj=io.BytesIO(raw),mode='r:gz')
+  n=0
+  for m in tf.getmembers():
+   if not m.isfile() or not m.name.endswith('.webp'): continue
+   key=m.name.lstrip('./')
+   try:
+    s3.head_object(Bucket=BUCKET,Key=key); continue
+   except Exception:
+    pass
+   data=tf.extractfile(m).read()
+   s3.put_object(Bucket=BUCKET,Key=key,Body=data,ContentType='image/webp',CacheControl='public, max-age=31536000')
+   n+=1; print('chipled uploaded',key)
+  print('chipled bundle uploaded',n)
 
 def upload_nguondone_bundle(s3):
  bundle='nguondone-r2/images.tgz.b64'
