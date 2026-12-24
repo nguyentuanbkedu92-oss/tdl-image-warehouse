@@ -81,7 +81,7 @@ def upload_nguondone_bundle(s3):
   n+=1; print('nguondone uploaded',key)
  print('nguondone bundle uploaded',n)
 
-def upload_nguonphilips_bundle(s3); upload_nguonled_bundle(s3):
+def upload_nguonphilips_bundle(s3):
  bundles=sorted(glob.glob('nguon-philips/*.tgz.b64'))
  for bundle in bundles:
   raw=base64.b64decode(open(bundle).read())
