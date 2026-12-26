@@ -136,8 +136,9 @@ def upload_denmodule_bundle(s3):
    n+=1; print('den-module uploaded',key)
   print('den-module bundle uploaded',bundle,n)
 
-def upload_dk_bundle(s3):
- bundles=sorted(glob.glob('dk-bang-gia/*.tgz.b64'))
+
+def upload_dennhaxuong_bundle(s3):
+ bundles=sorted(glob.glob('den-nha-xuong/*.tgz.b64'))
  for bundle in bundles:
   raw=base64.b64decode(open(bundle).read())
   tf=tarfile.open(fileobj=io.BytesIO(raw),mode='r:gz')
@@ -151,8 +152,8 @@ def upload_dk_bundle(s3):
     pass
    data=tf.extractfile(m).read()
    s3.put_object(Bucket=BUCKET,Key=key,Body=data,ContentType='image/webp',CacheControl='public, max-age=31536000')
-   n+=1; print('dk-bang-gia uploaded',key)
-  print('dk-bang-gia bundle uploaded',bundle,n)
+   n+=1; print('den-nha-xuong uploaded',key)
+  print('den-nha-xuong bundle uploaded',bundle,n)
 
 def main():
  creds=Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_SERVICE_ACCOUNT_JSON']),scopes=['https://www.googleapis.com/auth/spreadsheets'])
@@ -162,7 +163,7 @@ def main():
  public=os.environ.get('R2_PUBLIC_URL','').rstrip('/')
  upload_chipled_bundle(s3)
  upload_nguondone_bundle(s3)
- upload_nguonphilips_bundle(s3); upload_nguonled_bundle(s3); upload_denmodule_bundle(s3); upload_dk_bundle(s3)
+ upload_nguonphilips_bundle(s3); upload_nguonled_bundle(s3); upload_denmodule_bundle(s3); upload_dennhaxuong_bundle(s3)
  for i,row in enumerate(rows,2):
   if len(row)<2 or (len(row)>3 and row[3] in ('DONE','DANG_XU_LY')): continue
   name,url=row[0],row[1]; loai=row[4] if len(row)>4 else ''
