@@ -248,6 +248,25 @@ def upload_denduong_bundle(s3):
    n+=1; print('den-duong uploaded',key)
   print('den-duong bundle uploaded',bundle,n)
 
+
+def upload_nguonlifud_bundle(s3):
+ bundles=sorted(glob.glob('nguon-lifud/*.tgz.b64'))
+ for bundle in bundles:
+  raw=base64.b64decode(open(bundle).read())
+  tf=tarfile.open(fileobj=io.BytesIO(raw),mode='r:gz')
+  n=0
+  for m in tf.getmembers():
+   if not m.isfile() or not m.name.endswith('.webp'): continue
+   key=m.name.lstrip('./')
+   try:
+    s3.head_object(Bucket=BUCKET,Key=key); continue
+   except Exception:
+    pass
+   data=tf.extractfile(m).read()
+   s3.put_object(Bucket=BUCKET,Key=key,Body=data,ContentType='image/webp',CacheControl='public, max-age=31536000')
+   n+=1; print('nguon-lifud uploaded',key)
+  print('nguon-lifud bundle uploaded',bundle,n)
+
 def main():
  creds=Credentials.from_service_account_info(json.loads(os.environ['GOOGLE_SERVICE_ACCOUNT_JSON']),scopes=['https://www.googleapis.com/auth/spreadsheets'])
  sh=build('sheets','v4',credentials=creds).spreadsheets()
@@ -261,6 +280,7 @@ def main():
  upload_nguonosram_bundle(s3)
  upload_nguontridonic_bundle(s3)
  upload_denduong_bundle(s3)
+ upload_nguonlifud_bundle(s3)
  for i,row in enumerate(rows,2):
   if len(row)<2 or (len(row)>3 and row[3] in ('DONE','DANG_XU_LY')): continue
   name,url=row[0],row[1]; loai=row[4] if len(row)>4 else ''
